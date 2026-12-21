@@ -272,7 +272,7 @@ export default function App() {
       finishTimer = window.setTimeout(() => {
         try { window.sessionStorage.setItem(LOADER_STORAGE_KEY, '1') } catch {}
         setShowLoader(false)
-      }, 860)
+      }, 1280)
     }
 
     loadPage()
