@@ -3,7 +3,7 @@ import RecipesPage, { RecipeDetailPage } from './RecipesPage.jsx'
 import { fallbackSocialPosts, normalizeSocialPost, SOCIAL_FEED_ENDPOINT } from './socialData.js'
 import { ArrowIcon, SiteFooter, SiteHeader, navItems } from './SiteChrome.jsx'
 import LoadingSplash from './LoadingSplash.jsx'
-import { assetPath, sitePath } from './paths.js'
+import { assetPath, siteBase, sitePath } from './paths.js'
 
 const products = [
   { name: 'Ovos vermelhos', quantity: '12 unidades', image: assetPath('/assets/egg-red-12.png'), featured: false },
@@ -272,7 +272,14 @@ export default function App() {
     return () => { cancelled = true; window.clearTimeout(finishTimer); document.body.style.overflow = '' }
   }, [showLoader])
 
-  const pathname = window.location.pathname.replace(/\/+$/, '')
+  let pendingRoute = ''
+  try { pendingRoute = window.sessionStorage.getItem('sunny-eggs-route') || '' } catch {}
+  if (pendingRoute) {
+    try { window.sessionStorage.removeItem('sunny-eggs-route') } catch {}
+    window.history.replaceState({}, '', pendingRoute)
+  }
+  const siteRoot = siteBase === '/' ? '' : siteBase.replace(/\/$/, '')
+  const pathname = (window.location.pathname.startsWith(siteRoot) ? window.location.pathname.slice(siteRoot.length) : window.location.pathname).replace(/\/+$/, '') || '/'
   const page = pathname === '/receitas' ? <RecipesPage /> : pathname.startsWith('/receitas/') ? <RecipeDetailPage slug={decodeURIComponent(pathname.slice('/receitas/'.length))} /> : <HomePage />
   return <>{page}{showLoader && <LoadingSplash progress={loadProgress} />}</>
 }
