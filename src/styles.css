@@ -591,25 +591,26 @@
 .hero + main > .color-divider {
   position:relative;
   z-index:2;
-  height:62px;
-  margin-top:0;
+  height:0;
+  margin:0;
+  background:transparent;
 }
 .hero + main > .products {
   position:relative;
   z-index:3;
-  margin-top:0;
-  padding-top:128px;
-  border-radius:50% 50% 0 0 / 52px 52px 0 0;
+  margin-top:-1px;
+  padding-top:142px;
+  border-radius:50% 50% 0 0 / 72px 72px 0 0;
   box-shadow:0 -14px 30px rgba(72,44,32,.08);
 }
 @media (max-width:900px) {
   .hero + main > .about { padding-top:118px; }
-  .hero + main > .products { padding-top:106px; }
+  .hero + main > .products { padding-top:126px; }
 }
 @media (max-width:600px) {
   .hero + main > .about { padding-top:92px; }
-  .hero + main > .color-divider { height:46px; }
-  .hero + main > .products { padding-top:88px; border-radius:50% 50% 0 0 / 36px 36px 0 0; }
+  .hero + main > .color-divider { height:0; }
+  .hero + main > .products { padding-top:96px; border-radius:50% 50% 0 0 / 48px 48px 0 0; }
 }
 
 /* Restore the original hero frame: controls are part of the hero, never the next section. */
