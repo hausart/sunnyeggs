@@ -403,13 +403,14 @@
 
 /* Loading moment: the V4/V5 opening is a real asset load inside an egg-shaped mask. */
 .site-loader { position:fixed; inset:0; z-index:100; display:grid; place-items:center; overflow:hidden; background:var(--yellow); color:var(--green-dark); animation:loader-in .22s ease both; }
-.site-loader-window { position:relative; width:126px; height:158px; overflow:hidden; background:#fff; border-radius:52% 48% 47% 53% / 61% 59% 41% 39%; box-shadow:0 16px 28px rgba(31,29,30,.08); transition:transform .82s cubic-bezier(.22,1,.36,1), box-shadow .4s ease; }
-.site-loader-art { position:absolute; inset:0; background-position:center; background-size:cover; opacity:0; transition:opacity .2s ease; }
-.site-loader-percent { position:absolute; inset:0; display:grid; place-items:center; font:700 27px/1 'Merriweather',serif; letter-spacing:-.05em; }
+.site-loader-egg { position:absolute; z-index:1; width:126px; height:158px; background:#fff; border-radius:52% 48% 47% 53% / 61% 59% 41% 39%; box-shadow:0 16px 28px rgba(31,29,30,.08); transition:opacity .18s ease; }
+.site-loader-art { position:absolute; z-index:2; inset:0; background-position:center; background-size:cover; opacity:0; clip-path:ellipse(63px 79px at 50% 50%); transition:opacity .18s ease, clip-path .86s cubic-bezier(.22,1,.36,1); }
+.site-loader-percent { position:absolute; z-index:3; inset:0; display:grid; place-items:center; font:700 27px/1 'Merriweather',serif; letter-spacing:-.05em; transition:opacity .12s ease; }
+.site-loader.has-art .site-loader-art { opacity:1; }
+.site-loader.has-art .site-loader-egg { opacity:0; }
+.site-loader.has-art .site-loader-percent { opacity:0; }
 .site-loader.is-ready { animation:loader-reveal .86s cubic-bezier(.22,1,.36,1) forwards; pointer-events:none; }
-.site-loader.is-ready .site-loader-window { transform:scale(12); box-shadow:none; }
-.site-loader.is-ready .site-loader-art { opacity:1; }
-.site-loader.is-ready .site-loader-percent { opacity:0; transition:opacity .12s ease; }
+.site-loader.is-ready .site-loader-art { clip-path:ellipse(100vmax 100vmax at 50% 50%); }
 @keyframes loader-in { from { opacity:0; } to { opacity:1; } }
 @keyframes loader-reveal { 0%,55% { opacity:1; } 100% { opacity:0; } }
 .inline-spinner { display:inline-block; width:12px; height:12px; border:2px solid rgba(31,29,30,.22); border-top-color:currentColor; border-radius:50%; animation:spinner .65s linear infinite; vertical-align:-2px; }.send-button .inline-spinner { border-color:rgba(31,29,30,.2); border-top-color:var(--ink); }.social-skeleton { display:block; aspect-ratio:226 / 303; border-radius:12px; background:linear-gradient(110deg,rgba(23,99,57,.08) 35%,rgba(255,255,255,.52) 50%,rgba(23,99,57,.08) 65%); background-size:220% 100%; animation:skeleton-shimmer 1.15s linear infinite; }.skeleton-block,.skeleton-line { background:linear-gradient(110deg,rgba(23,99,57,.1) 35%,rgba(255,255,255,.6) 50%,rgba(23,99,57,.1) 65%); background-size:220% 100%; animation:skeleton-shimmer 1.15s linear infinite; }.skeleton-block { height:260px; }.skeleton-block span { opacity:0; }.skeleton-line { display:block; width:80%; height:10px; margin:12px 0; border-radius:20px; }.skeleton-line-short { width:32%; height:8px; }.skeleton-line-title { width:65%; height:24px; }.skeleton-line-small { width:28%; height:8px; }.skeleton-line-button { width:24%; }.recipe-skeleton-card .recipe-page-card-copy { min-height:220px; }
@@ -426,7 +427,7 @@
 .recipe-detail-page > main,.recipe-not-found { padding-top:112px; }
 @media (max-width:900px) { .recipe-book-hero,.recipe-book-hero-copy { min-height:560px; }.recipe-book-hero-copy { width:calc(100% - 48px); padding-top:140px; } }
 @media (max-width:600px) { .recipe-book-hero,.recipe-book-hero-copy { min-height:620px; }.recipe-book-hero-copy { width:calc(100% - 40px); padding:160px 0 70px; }.recipe-book-hero-copy h1 { font-size:54px; }.recipe-book-hero-copy p { font-size:14px; }.recipe-page > main > .recipe-book-hero + .recipe-index { padding-top:76px; }.recipe-detail-page > main,.recipe-not-found { padding-top:92px; }.social-skeleton { height:130px; aspect-ratio:auto; } }
-@media (prefers-reduced-motion:reduce) { .inline-spinner,.social-skeleton,.skeleton-block,.skeleton-line { animation:none; }.site-loader,.site-loader-window,.site-loader-art { animation:none; transition:none; }.site-loader.is-ready { opacity:0; }.recipe-hero-link { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .inline-spinner,.social-skeleton,.skeleton-block,.skeleton-line { animation:none; }.site-loader,.site-loader-egg,.site-loader-art,.site-loader-percent { animation:none; transition:none; }.site-loader.is-ready { opacity:0; }.recipe-hero-link { transition:none; } }
 
 /* Scroll choreography: the sections arrive like pages in the Sunny Eggs story. */
 [data-reveal] { opacity:0; transform:translate3d(0,34px,0); transition:opacity .8s ease, transform .8s cubic-bezier(.22,1,.36,1); }
