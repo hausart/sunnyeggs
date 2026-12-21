@@ -1,3 +1,5 @@
+import { assetPath } from './paths.js'
+
 export const SOCIAL_FEED_ENDPOINT = import.meta.env.VITE_SOCIAL_FEED_ENDPOINT || ''
 
 export const fallbackSocialPosts = [
