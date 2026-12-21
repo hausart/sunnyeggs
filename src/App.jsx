@@ -68,6 +68,8 @@ const sunnyAssetPaths = [
   assetPath('/assets/recipe-1.png'), assetPath('/assets/recipe-2.png'), assetPath('/assets/recipe-3.png'), assetPath('/assets/social-1.png'), assetPath('/assets/social-2.png'), assetPath('/assets/social-3.png'),
 ]
 
+const LOADER_STORAGE_KEY = 'sunny-eggs-loader-seen-v2'
+
 function waitForImage(src) {
   return new Promise((resolve) => {
     const image = new Image()
@@ -233,7 +235,7 @@ function HomePage() {
 
 export default function App() {
   const [showLoader, setShowLoader] = useState(() => {
-    try { return !window.sessionStorage.getItem('sunny-eggs-loader-seen') } catch { return true }
+    try { return !window.sessionStorage.getItem(LOADER_STORAGE_KEY) } catch { return true }
   })
   const [loadProgress, setLoadProgress] = useState(0)
 
@@ -268,9 +270,9 @@ export default function App() {
       if (cancelled) return
       setLoadProgress(100)
       finishTimer = window.setTimeout(() => {
-        try { window.sessionStorage.setItem('sunny-eggs-loader-seen', '1') } catch {}
+        try { window.sessionStorage.setItem(LOADER_STORAGE_KEY, '1') } catch {}
         setShowLoader(false)
-      }, 160)
+      }, 860)
     }
 
     loadPage()
