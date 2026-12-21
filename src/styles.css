@@ -514,12 +514,39 @@
   .hero-carousel-controls { right:50%; bottom:22px; transform:translateX(50%); }
 }
 
-/* Content stays present while the browser loads it; only the loader is animated. */
-[data-reveal],
-[data-reveal="cards"] {
+/* Scroll choreography from V5: the page enters in calm, staggered layers. */
+.motion-enabled [data-reveal] {
+  opacity:0;
+  transform:translate3d(0,34px,0);
+  transition:opacity .72s ease, transform .72s cubic-bezier(.22,1,.36,1);
+}
+.motion-enabled [data-reveal].is-revealed {
   opacity:1;
   transform:none;
-  transition:none;
+}
+.motion-enabled [data-reveal="cards"] {
+  transition-delay:.08s;
+}
+.motion-enabled [data-reveal="cards"] > * {
+  opacity:0;
+  transform:translate3d(0,24px,0) scale(.985);
+  transition:opacity .58s ease, transform .72s cubic-bezier(.22,1,.36,1);
+}
+.motion-enabled [data-reveal="cards"].is-revealed > * {
+  opacity:1;
+  transform:none;
+}
+.motion-enabled [data-reveal="cards"].is-revealed > *:nth-child(2) { transition-delay:.08s; }
+.motion-enabled [data-reveal="cards"].is-revealed > *:nth-child(3) { transition-delay:.16s; }
+.motion-enabled [data-reveal="cards"].is-revealed > *:nth-child(4) { transition-delay:.24s; }
+
+/* The green story section is the moving sticker: its edge covers the hero only after scroll starts. */
+.motion-enabled .hero + main > .about::before {
+  transform:scaleX(1.06);
+  transition:transform .8s cubic-bezier(.22,1,.36,1);
+}
+.motion-enabled .hero + main > .about.is-revealed::before {
+  transform:scaleX(1);
 }
 
 /* Hero to story: the green section stays in flow and becomes a sticker only after scroll starts. */
@@ -592,6 +619,9 @@
   .hero-carousel-controls { justify-content:center; margin-top:14px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .hero + main > .about { transition:none; }
+  .hero + main > .about,
+  .motion-enabled [data-reveal],
+  .motion-enabled [data-reveal="cards"] > *,
+  .motion-enabled .hero + main > .about::before { transition:none; }
 }
 

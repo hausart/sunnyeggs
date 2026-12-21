@@ -192,7 +192,7 @@ function HomePage() {
   return (
     <div className="sunny-page">
         <section className="hero" id="home" aria-roledescription="carousel" aria-label="Destaques Sunny Eggs" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)} onFocus={() => setHeroPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setHeroPaused(false) }}>
-        <div className={`hero-image ${currentAward.imageClass}`} style={{ backgroundImage: `url(${currentAward.image})`, backgroundPosition: currentAward.imagePosition }} /><div className={`hero-overlay ${currentAward.imageClass}-overlay`} />
+        <div key={`hero-image-${awardSlide}`} className={`hero-image ${currentAward.imageClass}`} style={{ backgroundImage: `url(${currentAward.image})`, backgroundPosition: currentAward.imagePosition }} /><div className={`hero-overlay ${currentAward.imageClass}-overlay`} />
         <SiteHeader activeSection={activeSection} mobileOpen={mobileOpen} onToggle={() => setMobileOpen((open) => !open)} onSelect={(id) => { setActiveSection(id); setMobileOpen(false) }} />
         <div className={`hero-copy ${currentAward.imageClass}-copy`} key={awardSlide} aria-live="polite">
           <span className="hero-kicker">{currentAward.kicker}</span>
@@ -236,6 +236,11 @@ export default function App() {
     try { return !window.sessionStorage.getItem('sunny-eggs-loader-seen') } catch { return true }
   })
   const [loadProgress, setLoadProgress] = useState(0)
+
+  useEffect(() => {
+    document.documentElement.classList.add('motion-enabled')
+    return () => document.documentElement.classList.remove('motion-enabled')
+  }, [])
 
   useEffect(() => {
     if (!showLoader) return undefined
