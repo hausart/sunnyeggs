@@ -416,12 +416,12 @@
 /* Loading moment: the V4/V5 opening is a real asset load inside an egg-shaped mask. */
 .site-loader { position:fixed; inset:0; z-index:100; display:grid; place-items:center; overflow:hidden; background:var(--yellow); color:var(--green-dark); animation:loader-in .22s ease both; }
 .site-loader-egg { position:absolute; z-index:1; width:126px; height:158px; background:#fff; border-radius:52% 48% 47% 53% / 61% 59% 41% 39%; box-shadow:0 16px 28px rgba(31,29,30,.08); transition:opacity .18s ease; }
-.site-loader-art { position:absolute; z-index:2; inset:0; background-position:center; background-size:cover; opacity:0; clip-path:ellipse(63px 79px at 50% 50%); transition:opacity .18s ease, clip-path .86s cubic-bezier(.22,1,.36,1); }
+.site-loader-art { position:absolute; z-index:2; inset:0; background-position:center; background-size:cover; opacity:0; clip-path:ellipse(63px 79px at 50% 50%); transition:opacity .24s ease, clip-path 1.25s cubic-bezier(.22,1,.36,1); }
 .site-loader-percent { position:absolute; z-index:3; inset:0; display:grid; place-items:center; font:700 27px/1 'Merriweather',serif; letter-spacing:-.05em; transition:opacity .12s ease; }
 .site-loader.has-art .site-loader-art { opacity:1; }
 .site-loader.has-art .site-loader-egg { opacity:0; }
 .site-loader.has-art .site-loader-percent { opacity:0; }
-.site-loader.is-ready { animation:loader-reveal .86s cubic-bezier(.22,1,.36,1) forwards; pointer-events:none; }
+.site-loader.is-ready { animation:loader-reveal 1.25s cubic-bezier(.22,1,.36,1) forwards; pointer-events:none; }
 .site-loader.is-ready .site-loader-art { clip-path:ellipse(100vmax 100vmax at 50% 50%); }
 @keyframes loader-in { from { opacity:0; } to { opacity:1; } }
 @keyframes loader-reveal { 0%,55% { opacity:1; } 100% { opacity:0; } }

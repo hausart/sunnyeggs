@@ -69,6 +69,8 @@ const sunnyAssetPaths = [
 ]
 
 const LOADER_STORAGE_KEY = 'sunny-eggs-loader-seen-v2'
+const LOADER_MIN_DURATION = 3200
+const LOADER_READY_HOLD = 1900
 
 function waitForImage(src) {
   return new Promise((resolve) => {
@@ -248,6 +250,7 @@ export default function App() {
     if (!showLoader) return undefined
     let cancelled = false
     let finishTimer
+    const loaderStartedAt = performance.now()
     document.body.style.overflow = 'hidden'
 
     const loadPage = async () => {
@@ -269,10 +272,13 @@ export default function App() {
       markCompleted()
       if (cancelled) return
       setLoadProgress(100)
+      const elapsed = performance.now() - loaderStartedAt
+      const minimumRemaining = Math.max(0, LOADER_MIN_DURATION - elapsed)
+      const finishDelay = Math.max(minimumRemaining, LOADER_READY_HOLD)
       finishTimer = window.setTimeout(() => {
         try { window.sessionStorage.setItem(LOADER_STORAGE_KEY, '1') } catch {}
         setShowLoader(false)
-      }, 1280)
+      }, finishDelay)
     }
 
     loadPage()
