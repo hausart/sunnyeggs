@@ -69,8 +69,8 @@ const sunnyAssetPaths = [
 ]
 
 const LOADER_STORAGE_KEY = 'sunny-eggs-loader-seen-v3'
-const LOADER_MIN_DURATION = 3600
-const LOADER_READY_HOLD = 3400
+const LOADER_PROGRESS_DURATION = 4200
+const LOADER_READY_HOLD = 2600
 
 function waitForImage(src) {
   return new Promise((resolve) => {
@@ -251,9 +251,18 @@ export default function App() {
   useEffect(() => {
     if (!showLoader) return undefined
     let cancelled = false
+    let visualFinishTimer
     let finishTimer
     const loaderStartedAt = performance.now()
     document.body.style.overflow = 'hidden'
+
+    const animateLoaderProgress = (now) => {
+      if (cancelled) return
+      const progressRatio = Math.min(1, (now - loaderStartedAt) / LOADER_PROGRESS_DURATION)
+      setLoadProgress(Math.min(92, Math.floor(progressRatio * 92)))
+      if (progressRatio < 1) window.requestAnimationFrame(animateLoaderProgress)
+    }
+    window.requestAnimationFrame(animateLoaderProgress)
 
     const loadPage = async () => {
       const domImages = Array.from(document.images).map((image) => image.currentSrc || image.src).filter(Boolean)
@@ -262,29 +271,22 @@ export default function App() {
         return [...background.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map((match) => match[1])
       })
       const assets = [...new Set([...sunnyAssetPaths, ...domImages, ...cssBackgrounds].filter((src) => src.startsWith('/')))]
-      const total = assets.length + (document.fonts?.ready ? 1 : 0)
-      let completed = 0
-      const markCompleted = () => {
-        completed += 1
-        if (!cancelled) setLoadProgress(Math.min(99, Math.round((completed / total) * 100)))
-      }
-
-      await Promise.all(assets.map(async (asset) => { await waitForImage(asset); markCompleted() }))
+      await Promise.all(assets.map((asset) => waitForImage(asset)))
       if (document.fonts?.ready) await document.fonts.ready
-      markCompleted()
       if (cancelled) return
-      setLoadProgress(100)
-      const elapsed = performance.now() - loaderStartedAt
-      const minimumRemaining = Math.max(0, LOADER_MIN_DURATION - elapsed)
-      const finishDelay = Math.max(minimumRemaining, LOADER_READY_HOLD)
-      finishTimer = window.setTimeout(() => {
-        try { window.sessionStorage.setItem(LOADER_STORAGE_KEY, '1') } catch {}
-        setShowLoader(false)
-      }, finishDelay)
+      const visualProgressRemaining = Math.max(0, LOADER_PROGRESS_DURATION - (performance.now() - loaderStartedAt))
+      visualFinishTimer = window.setTimeout(() => {
+        if (cancelled) return
+        setLoadProgress(100)
+        finishTimer = window.setTimeout(() => {
+          try { window.sessionStorage.setItem(LOADER_STORAGE_KEY, '1') } catch {}
+          setShowLoader(false)
+        }, LOADER_READY_HOLD)
+      }, visualProgressRemaining)
     }
 
     loadPage()
-    return () => { cancelled = true; window.clearTimeout(finishTimer); document.body.style.overflow = '' }
+    return () => { cancelled = true; window.clearTimeout(visualFinishTimer); window.clearTimeout(finishTimer); document.body.style.overflow = '' }
   }, [showLoader])
 
   let pendingRoute = ''
