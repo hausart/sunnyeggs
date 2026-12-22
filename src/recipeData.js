@@ -39,6 +39,36 @@ export const fallbackRecipes = [
     cook: '12 min',
     serves: '02 porções',
   },
+  {
+    id: 'rabanadas-natalinas',
+    slug: 'rabanadas-natalinas',
+    image: assetPath('/assets/recipe-rabanadas-natal.jpeg'),
+    category: 'Natal Sunny',
+    title: 'Rabanadas natalinas',
+    description: 'Pão dourado, leite aromático e ovo batido, finalizados com açúcar e canela para a mesa de Natal.',
+    content: 'Mergulhe as fatias de pão no leite aromatizado, passe pelo ovo batido e doure em frigideira ou forno. Finalize com açúcar e canela.',
+    prep: '20 min', cook: '15 min', serves: '06 porções',
+  },
+  {
+    id: 'pudim-de-ovos',
+    slug: 'pudim-de-ovos',
+    image: assetPath('/assets/recipe-pudim-natal.jpeg'),
+    category: 'Natal Sunny',
+    title: 'Pudim de ovos caseiro',
+    description: 'Pudim cremoso com ovos, leite e caramelo, preparado para ficar pronto antes da ceia.',
+    content: 'Prepare o caramelo e cubra a forma. Misture ovos, leite e açúcar sem incorporar ar, despeje na forma e asse em banho-maria até firmar.',
+    prep: '25 min', cook: '50 min', serves: '08 porções',
+  },
+  {
+    id: 'tronco-de-natal',
+    slug: 'tronco-de-natal',
+    image: assetPath('/assets/recipe-tronco-natal.jpeg'),
+    category: 'Natal Sunny',
+    title: 'Tronco de Natal',
+    description: 'Massa leve de ovos enrolada com creme e coberta com chocolate, para fechar a ceia com encanto.',
+    content: 'Bata os ovos com açúcar, incorpore a farinha e asse uma massa fina. Recheie, enrole, cubra com ganache e risque o chocolate para formar o tronco.',
+    prep: '35 min', cook: '20 min', serves: '10 porções',
+  },
 ]
 
 export function normalizeRecipe(row, index) {

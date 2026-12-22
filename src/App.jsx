@@ -4,6 +4,7 @@ import { fallbackSocialPosts, normalizeSocialPost, SOCIAL_FEED_ENDPOINT } from '
 import { ArrowIcon, SiteFooter, SiteHeader, navItems } from './SiteChrome.jsx'
 import LoadingSplash from './LoadingSplash.jsx'
 import { assetPath, siteBase, sitePath } from './paths.js'
+import { fallbackRecipes } from './recipeData.js'
 
 const products = [
   { name: 'Ovos vermelhos', quantity: '12 unidades', image: assetPath('/assets/egg-red-12.png'), featured: false },
@@ -12,11 +13,7 @@ const products = [
   { name: 'Ovos brancos', quantity: '20 unidades', image: assetPath('/assets/egg-white-20.png'), featured: false },
 ]
 
-const recipes = [
-  { image: assetPath('/assets/recipe-1.png'), title: 'Ovo frito perfeito', meta: 'Preparo: 00m · Cozimento: 00m · Serve: 01' },
-  { image: assetPath('/assets/recipe-2.png'), title: 'Barquinho de ovos', meta: 'Preparo: 00m · Cozimento: 00m · Serve: 02' },
-  { image: assetPath('/assets/recipe-3.png'), title: 'Ovos beneditinos', meta: 'Preparo: 00m · Cozimento: 00m · Serve: 02' },
-]
+const recipes = fallbackRecipes.filter((recipe) => recipe.category === 'Natal Sunny').slice(0, 3).map((recipe) => ({ slug: recipe.slug, image: recipe.image, title: recipe.title, meta: `Preparo: ${recipe.prep} · Cozimento: ${recipe.cook} · Serve: ${recipe.serves}` }))
 
 const benefits = [
   { icon: '01-mais-nutrientes', title: 'Mais nutrientes', detail: 'naturais (vitaminas D, E, ômega-3, betacaroteno).', block: true },
@@ -307,7 +304,7 @@ function HomePage({ loading }) {
 
         <section className="benefits wave-yellow" id="beneficios" aria-labelledby="benefits-title"><div className="content-width benefits-intro"><RollingEgg /><div data-reveal><h2 id="benefits-title">Benefícios no consumo de ovos</h2><p>O consumo de ovos de galinhas livres traz benefícios que vão além da nutrição. Esses ovos costumam apresentar melhor qualidade, com gemas mais vibrantes e ricas em nutrientes como proteínas, vitaminas do complexo B, vitamina D e minerais essenciais.</p></div></div><div className="content-width benefit-grid" data-reveal="cards">{benefits.map((benefit) => <div key={benefit.title}><img width="55" height="76" src={assetPath(`/assets/${benefit.icon}.svg`)} alt="" /><p><strong>{benefit.title}</strong>{benefit.block ? <><br />{benefit.detail}</> : <> {benefit.detail}</>}</p></div>)}</div></section>
 
-        <section className="recipes wave-beige" id="receitas"><div className="content-width recipes-heading" data-reveal><img src={assetPath('/assets/chef-hen.png')} alt="Galinha cozinheira Sunny Eggs" /><h2>Ovo vai bem com tudo:<br />descubra receitas para todos<br />os momentos</h2></div><div className="content-width recipe-grid" data-reveal="cards">{recipes.map((recipe) => <article className="recipe-card" key={recipe.title}><img src={recipe.image} alt="" /><div><h3>{recipe.title}</h3><p>{recipe.meta}</p><a className="outline-button" href={sitePath('receitas')}>Ver receita</a></div></article>)}</div><a className="outline-button all-recipes" href={sitePath('receitas')} data-reveal>Ver todas receitas</a></section>
+        <section className="recipes wave-beige" id="receitas"><div className="content-width recipes-heading" data-reveal><img src={assetPath('/assets/chef-hen.png')} alt="Galinha cozinheira Sunny Eggs" /><h2>Ovo vai bem com tudo:<br />descubra receitas para todos<br />os momentos</h2></div><div className="content-width recipe-grid" data-reveal="cards">{recipes.map((recipe) => <article className="recipe-card" key={recipe.title}><img src={recipe.image} alt={recipe.title} /><div><h3>{recipe.title}</h3><p>{recipe.meta}</p><a className="outline-button" href={sitePath(`receitas/${recipe.slug}`)}>Ver receita</a></div></article>)}</div><a className="outline-button all-recipes" href={sitePath('receitas')} data-reveal>Ver todas receitas</a></section>
 
         <section className="social" aria-labelledby="social-title"><div className="content-width social-inner" data-reveal><div><h2 id="social-title">Siga a Sunny<br />Eggs nas redes</h2><a className="social-handle" href="https://www.instagram.com/sunnyeggsoficial/" target="_blank" rel="noreferrer">@sunnyeggsoficial <ArrowIcon /></a></div><div className="social-images" aria-busy={socialLoading}>{socialLoading ? [1, 2, 3].map((item) => <span className="social-skeleton" key={item} />) : socialPosts.map((post) => <a href={post.permalink} target="_blank" rel="noreferrer" key={post.id}><img src={post.image} alt={post.alt} /></a>)}</div></div></section>
 
