@@ -241,6 +241,22 @@
   .signature-image { width:220px; margin-top:16px; }
 }
 
+/* Final mobile-nav theme override: keep the panel in Sunny Eggs orange even after the desktop nav refinements. */
+@media (max-width:600px) {
+  .site-nav { background:var(--orange); border:1px solid rgba(255,255,255,.32); }
+  .site-nav a,
+  .site-nav a.selected { color:#fff; }
+  .site-nav a:not(.selected):hover,
+  .site-nav a:not(.selected):focus-visible { color:var(--orange); background:#fff; }
+  .site-nav a.selected,
+  .site-nav a.selected:hover,
+  .site-nav a.selected:focus-visible {
+    background:var(--yellow);
+    color:var(--ink);
+    box-shadow:none;
+  }
+}
+
 /* Product purchase flow: keep the user in context and reveal the next action in a focused layer. */
 .product-card.featured { background:transparent; }
 .product-card.featured .outline-button { background:transparent; border-color:rgba(31,29,30,.28); color:var(--ink); }
