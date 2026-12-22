@@ -10,7 +10,7 @@ export default function LoadingSplash({ progress }) {
       setOpening(false)
       return undefined
     }
-    const timer = window.setTimeout(() => setOpening(true), 700)
+    const timer = window.setTimeout(() => setOpening(true), 1100)
     return () => window.clearTimeout(timer)
   }, [loaded])
 

@@ -68,9 +68,9 @@ const sunnyAssetPaths = [
   assetPath('/assets/recipe-1.png'), assetPath('/assets/recipe-2.png'), assetPath('/assets/recipe-3.png'), assetPath('/assets/social-1.png'), assetPath('/assets/social-2.png'), assetPath('/assets/social-3.png'),
 ]
 
-const LOADER_STORAGE_KEY = 'sunny-eggs-loader-seen-v2'
-const LOADER_MIN_DURATION = 3200
-const LOADER_READY_HOLD = 1900
+const LOADER_STORAGE_KEY = 'sunny-eggs-loader-seen-v3'
+const LOADER_MIN_DURATION = 3600
+const LOADER_READY_HOLD = 3400
 
 function waitForImage(src) {
   return new Promise((resolve) => {
@@ -237,6 +237,8 @@ function HomePage() {
 
 export default function App() {
   const [showLoader, setShowLoader] = useState(() => {
+    const forceLoader = new URLSearchParams(window.location.search).get('loader') === '1'
+    if (forceLoader) return true
     try { return !window.sessionStorage.getItem(LOADER_STORAGE_KEY) } catch { return true }
   })
   const [loadProgress, setLoadProgress] = useState(0)
