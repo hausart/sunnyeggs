@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import RecipesPage, { RecipeDetailPage } from './RecipesPage.jsx'
 import { fallbackSocialPosts, normalizeSocialPost, SOCIAL_FEED_ENDPOINT } from './socialData.js'
 import { ArrowIcon, SiteFooter, SiteHeader, navItems } from './SiteChrome.jsx'
@@ -19,12 +19,12 @@ const recipes = [
 ]
 
 const benefits = [
-  { title: 'Mais nutrientes', detail: 'naturais (vitaminas D, E, ômega-3, betacaroteno).', block: true },
-  { title: 'Proteína', detail: 'de alta qualidade para energia e saúde.' },
-  { title: 'Gemas', detail: 'mais saborosas e intensas.' },
-  { title: 'Galinhas', detail: 'criadas com bem-estar e liberdade.' },
-  { title: 'Produção', detail: 'mais ética e sustentável.' },
-  { title: 'Maior segurança', detail: 'alimentar.' },
+  { icon: '01-mais-nutrientes', title: 'Mais nutrientes', detail: 'naturais (vitaminas D, E, ômega-3, betacaroteno).', block: true },
+  { icon: '04-proteina', title: 'Proteína', detail: 'de alta qualidade para energia e saúde.' },
+  { icon: '02-gemas-saborosas', title: 'Gemas', detail: 'mais saborosas e intensas.' },
+  { icon: '05-bem-estar', title: 'Galinhas', detail: 'criadas com bem-estar e liberdade.' },
+  { icon: '03-producao-etica', title: 'Produção', detail: 'mais ética e sustentável.' },
+  { icon: '06-seguranca-alimentar', title: 'Maior segurança', detail: 'alimentar.' },
 ]
 
 const awardSlides = [
@@ -45,7 +45,7 @@ const awardSlides = [
     copy: 'Galinhas livres para voar, ciscar e se relacionar naturalmente: cuidado que se transforma em ovos de qualidade.',
   },
   {
-    image: assetPath('/assets/egg-display.png'),
+    image: assetPath('/assets/premio-bruxelas.png'),
     imageClass: 'award-product',
     imagePosition: 'center',
     kicker: 'Reconhecimento internacional · Bruxelas 2026',
@@ -62,15 +62,15 @@ const purchasePartners = [
 
 const sunnyAssetPaths = [
   assetPath('/assets/sunny-eggs-logo.svg'), assetPath('/assets/sunny-eggs-footer-logo.svg'), assetPath('/assets/hero.png'), assetPath('/assets/hero-free-range.png'),
-  assetPath('/assets/egg-display.png'), assetPath('/assets/award-seal-2026.png'), assetPath('/assets/egg-benefit.png'), assetPath('/assets/figma-asset-1.svg'),
+  assetPath('/assets/egg-display.png'), assetPath('/assets/award-seal-2026.png'), assetPath('/assets/egg-rolling.png'), assetPath('/assets/figma-asset-1.svg'),
   assetPath('/assets/chef-hen.png'), assetPath('/assets/sustainability-hen.png'), assetPath('/assets/certified.png'), assetPath('/assets/signature.png'),
   assetPath('/assets/egg-red-12.png'), assetPath('/assets/egg-white-12.png'), assetPath('/assets/egg-red-20.png'), assetPath('/assets/egg-white-20.png'),
   assetPath('/assets/recipe-1.png'), assetPath('/assets/recipe-2.png'), assetPath('/assets/recipe-3.png'), assetPath('/assets/social-1.png'), assetPath('/assets/social-2.png'), assetPath('/assets/social-3.png'),
 ]
 
 const LOADER_STORAGE_KEY = 'sunny-eggs-loader-seen-v3'
-const LOADER_PROGRESS_DURATION = 4200
-const LOADER_READY_HOLD = 2600
+const LOADER_PROGRESS_DURATION = 3000
+const LOADER_READY_HOLD = 1100
 
 function waitForImage(src) {
   return new Promise((resolve) => {
@@ -91,29 +91,116 @@ function waitForImage(src) {
   })
 }
 
-function BenefitFace({ variant }) {
-  const faces = [
-    <><circle cx="34" cy="35" r="3" /><circle cx="66" cy="35" r="3" /><path d="M31 53c9 13 29 13 38 0M25 51l-4-2M75 51l4-2" /></>,
-    <><path d="M27 35c4-6 9-6 13 0M60 35c4-6 9-6 13 0" /><path d="M33 53c9 11 25 11 34 0" /></>,
-    <><path d="M27 35c4 4 8 4 12 0" /><circle cx="67" cy="35" r="3" /><path d="M37 53q13 13 26 0q-13 18-26 0Z" /></>,
-    <><circle cx="33" cy="34" r="4" /><circle cx="67" cy="34" r="4" /><path d="M35 53q15 9 30 0" /><path d="M27 52l-4 2M73 52l4 2" /></>,
-    <><path d="M27 35c4-5 8-5 12 0M61 35c4-5 8-5 12 0" /><path d="M33 53q17 10 34 0" /></>,
-    <><path d="M27 35c4 4 8 4 12 0" /><circle cx="67" cy="35" r="3" /><path d="M34 53q16 14 32 0" /><path d="M26 52l-4 1M74 52l4 1" /></>,
-  ]
+function Signature() {
+  const signature = useRef(null)
+  useEffect(() => {
+    const svg = signature.current
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let total = 0
+    const strokes = Array.from(svg.querySelectorAll('path'), path => {
+      const length = path.getTotalLength()
+      const start = total
+      total += length
+      path.style.strokeDasharray = length
+      return { path, start, length }
+    })
+    const update = () => {
+      const y = svg.getBoundingClientRect().top / window.innerHeight
+      const progress = motion.matches ? 1 : Math.min(1, Math.max(0, (.94 - y) / .44))
+      for (const { path, start, length } of strokes) {
+        const drawn = Math.min(length, Math.max(0, progress * total - start))
+        path.style.visibility = drawn ? 'visible' : 'hidden'
+        path.style.strokeDashoffset = length - drawn
+      }
+      svg.querySelector('image').style.mask = progress === 1 ? 'none' : 'url(#signature-ink)'
+    }
+    update()
+    window.addEventListener('scroll', update, { passive:true })
+    window.addEventListener('resize', update)
+    motion.addEventListener('change', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      motion.removeEventListener('change', update)
+    }
+  }, [])
+  return <svg ref={signature} className="signature-image" viewBox="0 0 300 66" role="img" aria-label="Fazenda Pouso Alegre">
+    <mask id="signature-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="66">
+      <g fill="none" stroke="white" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 10 H65" />
+        <path d="M30 5 L3 63 Q24 9 5 10" />
+        <path d="M16 29 H39" />
+        <path d="M46 35 Q31 33 36 43 L47 35 Q39 50 55 34 L60 35 Q36 62 44 48 L67 36
+        Q60 47 73 35 Q64 47 82 34 L83 42 L100 34 Q85 47 96 41 L115 24 L101 44 L116 34 Q105 49 127 35" />
+        <path d="M150 2 L116 61 Q140 7 152 8 C185 1 140 58 123 29 L130 17" />
+        <path d="M165 35 Q147 47 164 39 L177 34 Q161 50 184 35 L181 43 L196 36 Q181 49 202 36" />
+        <path d="M182 62 L253 5 L221 62 L202 34 Q222 60 252 17 L239 43 L259 34 Q243 49 271 34 L257 62 L267 36 L283 34 Q272 49 299 35" />
+        <path d="M299 48 H246" />
+      </g>
+    </mask>
+    <image href={assetPath('/assets/signature.png')} width="300" height="66" />
+  </svg>
+}
 
-  return <svg className="benefit-face" aria-hidden="true" viewBox="0 0 100 100">{faces[variant]}</svg>
+function RollingEgg() {
+  const track = useRef(null)
+  useEffect(() => {
+    const node = track.current
+    const update = () => {
+      const rect = node.getBoundingClientRect()
+      const remaining = Math.min(1, Math.max(0, (rect.top / window.innerHeight - .35) / .65))
+      const distance = (rect.left + rect.width) * remaining
+      node.style.setProperty('--roll', `translateX(${-distance}px) rotate(${-distance * 128 / rect.width}deg)`)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive:true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+  return <div className="benefit-egg-hero" ref={track}>
+    <div className="rolling-shell">
+      <img src={assetPath('/assets/egg-rolling.png')} alt="Ovo marrom Sunny Eggs" />
+      <img className="benefit-logo-vector" src={assetPath('/assets/figma-asset-1.svg')} alt="" />
+    </div>
+  </div>
 }
 
 function FootprintTrail() {
-  return <img className="footprint-trail" src={assetPath("/assets/figma-footprints.svg")} alt="" aria-hidden="true" />
+  const graphic = useRef(null)
+  useEffect(() => {
+    const svg = graphic.current
+    const media = window.matchMedia('(min-width:901px) and (prefers-reduced-motion:no-preference)')
+    const update = () => {
+      if (!media.matches) return
+      const rect = svg.getBoundingClientRect()
+      const count = Math.ceil((window.innerHeight * .9 - rect.top) / rect.height * svg.children.length)
+      Array.from(svg.children).forEach((step, index) => step.classList.toggle('printed', index < count))
+    }
+    update()
+    window.addEventListener('scroll', update, { passive:true })
+    window.addEventListener('resize', update)
+    media.addEventListener('change', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      media.removeEventListener('change', update)
+    }
+  }, [])
+  const trail = assetPath('/assets/figma-footprints.svg')
+  const steps = [16, 1, 14, 8, 15, 5, 11, 6, 17, 3, 18, 7, 10, 2, 12, 4, 13, 9]
+  return <svg ref={graphic} className="footprint-trail" viewBox="0 0 343.203 688.149" aria-hidden="true">
+    {steps.map(id => <use key={id} href={`${trail}#Vector${id === 1 ? '' : '_' + id}`} />)}
+  </svg>
 }
 
-function HomePage() {
+function HomePage({ loading }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [awardSlide, setAwardSlide] = useState(0)
   const [activeSection, setActiveSection] = useState('home')
   const [heroPaused, setHeroPaused] = useState(false)
-  const [heroHasScrolled, setHeroHasScrolled] = useState(false)
   const [purchaseProduct, setPurchaseProduct] = useState(null)
   const [socialPosts, setSocialPosts] = useState(fallbackSocialPosts)
   const [socialLoading, setSocialLoading] = useState(Boolean(SOCIAL_FEED_ENDPOINT))
@@ -124,10 +211,10 @@ function HomePage() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (heroPaused || reducedMotion) return undefined
+    if (loading || heroPaused || reducedMotion) return undefined
     const timer = window.setInterval(() => changeSlide(1), 6500)
     return () => window.clearInterval(timer)
-  }, [heroPaused])
+  }, [heroPaused, loading])
 
   useEffect(() => {
     const sections = navItems.map(({ id }) => document.getElementById(id)).filter(Boolean)
@@ -137,13 +224,6 @@ function HomePage() {
     }, { rootMargin: '-28% 0px -62% 0px', threshold: [0, 0.15, 0.4] })
     sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
-  }, [])
-
-  useEffect(() => {
-    const updateStickerState = () => setHeroHasScrolled(window.scrollY > 36)
-    updateStickerState()
-    window.addEventListener('scroll', updateStickerState, { passive: true })
-    return () => window.removeEventListener('scroll', updateStickerState)
   }, [])
 
   useEffect(() => {
@@ -195,9 +275,10 @@ function HomePage() {
 
   return (
     <div className="sunny-page">
-        <section className="hero" id="home" aria-roledescription="carousel" aria-label="Destaques Sunny Eggs" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)} onFocus={() => setHeroPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setHeroPaused(false) }}>
+      <div id="home" aria-hidden="true" />
+      <SiteHeader activeSection={activeSection} mobileOpen={mobileOpen} onToggle={() => setMobileOpen((open) => !open)} onSelect={(id) => { setActiveSection(id); setMobileOpen(false) }} />
+      <section className="hero" aria-roledescription="carousel" aria-label="Destaques Sunny Eggs" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)} onFocus={() => setHeroPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setHeroPaused(false) }}>
         <div key={`hero-image-${awardSlide}`} className={`hero-image ${currentAward.imageClass}`} style={{ backgroundImage: `url(${currentAward.image})`, backgroundPosition: currentAward.imagePosition }} /><div className={`hero-overlay ${currentAward.imageClass}-overlay`} />
-        <SiteHeader activeSection={activeSection} mobileOpen={mobileOpen} onToggle={() => setMobileOpen((open) => !open)} onSelect={(id) => { setActiveSection(id); setMobileOpen(false) }} />
         <div className={`hero-copy ${currentAward.imageClass}-copy`} key={awardSlide} aria-live="polite">
           <span className="hero-kicker">{currentAward.kicker}</span>
           <h1><span>{currentAward.title[0]}</span><span>{currentAward.title[1]}</span></h1>
@@ -215,14 +296,16 @@ function HomePage() {
       </section>
 
       <main>
-        <section className={`about wave-green${heroHasScrolled ? ' about-sticker-active' : ''}`} id="sobre"><div className="about-inner" data-reveal><div className="about-copy"><h1>A Sunny Eggs</h1><p>O nosso principal objetivo é o bem-estar das nossas galinhas! Sabemos que galinhas livres para voar, ciscar, tornam-se mais sociáveis e felizes, produzindo ovos de maior qualidade! Foi pensando em você e nesta transferência de bem-estar, que nos esforçamos em fazer ovos especiais, de qualidade!</p><p>A Fazenda Pouso Alegre foi projetada respeitando as normas de galinhas livres, nos qualificando a ter o Certificado Internacional de Bem-Estar Animal, que seguem exigentes normas de bem-estar animal baseadas no Programa de Certificação internacional da <strong>Certified Humane Raised &amp; Handled®</strong>.</p><p>Investimos em espaço e pessoas, para dar a cada uma delas maior conforto e carinho. O resultado são ovos mais saudáveis e nutritivos, livres de antibióticos e promotores de crescimento, gerados em um ambiente sustentável.</p><img className="signature-image" src={assetPath("/assets/signature.png")} alt="Fazenda Pouso Alegre" /></div><div className="about-media"><iframe loading="lazy" src="https://player.vimeo.com/video/429322553?title=0&amp;byline=0&amp;portrait=0" title="A Granja — Ovos Sunny Eggs" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen /></div></div><FootprintTrail /></section>
+        <section className="about wave-green" id="sobre"><div className="about-inner" data-reveal><div className="about-copy"><h1>A Sunny Eggs</h1><p>O nosso principal objetivo é o bem-estar das nossas galinhas! Sabemos que galinhas livres para voar, ciscar, tornam-se mais sociáveis e felizes, produzindo ovos de maior qualidade! Foi pensando em você e nesta transferência de bem-estar, que nos esforçamos em fazer ovos especiais, de qualidade!</p><p>A Fazenda Pouso Alegre foi projetada respeitando as normas de galinhas livres, nos qualificando a ter o Certificado Internacional de Bem-Estar Animal, que seguem exigentes normas de bem-estar animal baseadas no Programa de Certificação internacional da <strong>Certified Humane Raised &amp; Handled®</strong>.</p><p>Investimos em espaço e pessoas, para dar a cada uma delas maior conforto e carinho. O resultado são ovos mais saudáveis e nutritivos, livres de antibióticos e promotores de crescimento, gerados em um ambiente sustentável.</p><Signature /></div><div className="video-frame"><FootprintTrail /><div className="about-media"><iframe loading="lazy" src="https://player.vimeo.com/video/429322553?title=0&amp;byline=0&amp;portrait=0" title="A Granja — Ovos Sunny Eggs" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen /></div></div></div></section>
         <div className="color-divider green-divider" aria-hidden="true" />
 
         <section className="products" id="ovos"><div className="content-width" data-reveal><h2>Nossos ovos</h2><div className="product-grid" data-reveal="cards">{products.map((product) => <article className="product-card" key={`${product.name}-${product.quantity}`}><img src={product.image} alt={`${product.name}, ${product.quantity}`} /><h3>{product.name}</h3><p>{product.quantity}</p><button className="outline-button" type="button" onClick={() => setPurchaseProduct(product)}>Onde comprar?</button></article>)}</div></div></section>
 
-        <section className="sustainability" aria-labelledby="sustainability-title"><div className="sustainability-photo" /><div className="sustainability-panel wave-orange"><div className="content-width sustainability-inner" data-reveal><img className="certified" src={assetPath("/assets/certified.png")} alt="Certified Humane" /><div className="sustainability-copy"><h2 id="sustainability-title">Bem-estar &amp;<br />Sustentabilidade</h2><p>Na Fazenda Pouso Alegre, acreditamos que ovos especiais começam com cuidado e respeito. Nossas galinhas vivem livres, com espaço para ciscar, voar e se relacionar naturalmente. Esse bem-estar se reflete em ovos mais saudáveis, nutritivos e cheios de sabor, produzidos com carinho e responsabilidade.</p></div><img className="sustainability-hen" src={assetPath("/assets/sustainability-hen.png")} alt="Galinha Sunny Eggs" /></div></div></section>
+        <section className="sustainability" aria-labelledby="sustainability-title"><div className="sustainability-photo" /><div className="sustainability-panel wave-orange"><div className="content-width sustainability-inner" data-reveal><img className="certified" src={assetPath("/assets/certified.png")} alt="Certified Humane" /><div className="sustainability-copy"><h2 id="sustainability-title">Bem-estar &amp;<br />Sustentabilidade</h2><p>Na Fazenda Pouso Alegre, acreditamos que ovos especiais começam com cuidado e respeito. Nossas galinhas vivem livres, com espaço para ciscar, voar e se relacionar naturalmente. Esse bem-estar se reflete em ovos mais saudáveis, nutritivos e cheios de sabor, produzidos com carinho e responsabilidade.</p></div><div className="sustainability-hen" role="img" aria-label="Galinha Sunny Eggs">
+          {['back-leg', 'front-leg', 'hen-body'].map(part => <img key={part} className={part} src={assetPath('/assets/sustainability-hen.png')} alt="" />)}
+        </div></div></div></section>
 
-        <section className="benefits wave-yellow" id="beneficios" aria-labelledby="benefits-title"><div className="content-width benefits-intro" data-reveal><div className="benefit-egg-hero"><img src={assetPath("/assets/egg-benefit.png")} alt="Ovo Sunny Eggs" /><img className="benefit-logo-vector" src={assetPath("/assets/figma-asset-1.svg")} alt="" aria-hidden="true" /></div><div><h2 id="benefits-title">Benefícios no consumo de ovos</h2><p>O consumo de ovos de galinhas livres traz benefícios que vão além da nutrição. Esses ovos costumam apresentar melhor qualidade, com gemas mais vibrantes e ricas em nutrientes como proteínas, vitaminas do complexo B, vitamina D e minerais essenciais.</p></div></div><div className="content-width benefit-grid" data-reveal="cards">{benefits.map((benefit, index) => <div key={benefit.title}><i className="benefit-egg"><BenefitFace variant={index} /></i><p><strong>{benefit.title}</strong>{benefit.block ? <><br />{benefit.detail}</> : <> {benefit.detail}</>}</p></div>)}</div></section>
+        <section className="benefits wave-yellow" id="beneficios" aria-labelledby="benefits-title"><div className="content-width benefits-intro"><RollingEgg /><div data-reveal><h2 id="benefits-title">Benefícios no consumo de ovos</h2><p>O consumo de ovos de galinhas livres traz benefícios que vão além da nutrição. Esses ovos costumam apresentar melhor qualidade, com gemas mais vibrantes e ricas em nutrientes como proteínas, vitaminas do complexo B, vitamina D e minerais essenciais.</p></div></div><div className="content-width benefit-grid" data-reveal="cards">{benefits.map((benefit) => <div key={benefit.title}><img width="55" height="76" src={assetPath(`/assets/${benefit.icon}.svg`)} alt="" /><p><strong>{benefit.title}</strong>{benefit.block ? <><br />{benefit.detail}</> : <> {benefit.detail}</>}</p></div>)}</div></section>
 
         <section className="recipes wave-beige" id="receitas"><div className="content-width recipes-heading" data-reveal><img src={assetPath('/assets/chef-hen.png')} alt="Galinha cozinheira Sunny Eggs" /><h2>Ovo vai bem com tudo:<br />descubra receitas para todos<br />os momentos</h2></div><div className="content-width recipe-grid" data-reveal="cards">{recipes.map((recipe) => <article className="recipe-card" key={recipe.title}><img src={recipe.image} alt="" /><div><h3>{recipe.title}</h3><p>{recipe.meta}</p><a className="outline-button" href={sitePath('receitas')}>Ver receita</a></div></article>)}</div><a className="outline-button all-recipes" href={sitePath('receitas')} data-reveal>Ver todas receitas</a></section>
 
@@ -259,7 +342,7 @@ export default function App() {
     const animateLoaderProgress = (now) => {
       if (cancelled) return
       const progressRatio = Math.min(1, (now - loaderStartedAt) / LOADER_PROGRESS_DURATION)
-      setLoadProgress(Math.min(92, Math.floor(progressRatio * 92)))
+      setLoadProgress(previous => Math.max(previous, Math.floor(progressRatio * 99)))
       if (progressRatio < 1) window.requestAnimationFrame(animateLoaderProgress)
     }
     window.requestAnimationFrame(animateLoaderProgress)
@@ -297,6 +380,6 @@ export default function App() {
   }
   const siteRoot = siteBase === '/' ? '' : siteBase.replace(/\/$/, '')
   const pathname = (window.location.pathname.startsWith(siteRoot) ? window.location.pathname.slice(siteRoot.length) : window.location.pathname).replace(/\/+$/, '') || '/'
-  const page = pathname === '/receitas' ? <RecipesPage /> : pathname.startsWith('/receitas/') ? <RecipeDetailPage slug={decodeURIComponent(pathname.slice('/receitas/'.length))} /> : <HomePage />
+  const page = pathname === '/receitas' ? <RecipesPage /> : pathname.startsWith('/receitas/') ? <RecipeDetailPage slug={decodeURIComponent(pathname.slice('/receitas/'.length))} /> : <HomePage loading={showLoader} />
   return <>{page}{showLoader && <LoadingSplash progress={loadProgress} />}</>
 }

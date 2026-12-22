@@ -11,11 +11,37 @@
    on the image (instead of changing its layout) prevents the sprite from being
    cropped while the section is revealed. */
 .motion-enabled .sustainability-inner .sustainability-hen { transform:translate3d(-115vw,0,0); transform-origin:center bottom; will-change:transform; }
-.motion-enabled .sustainability-inner.is-revealed .sustainability-hen { animation:running-hen-in 1.2s cubic-bezier(.22,1,.36,1) both; }
+.sustainability-hen { display:grid; }
+.sustainability-hen img { grid-area:1/1; width:100%; display:block; }
+.back-leg { clip-path:polygon(0 66%,17% 68%,19% 74%,19% 100%,0 100%); transform-origin:18% 72%; }
+.front-leg { clip-path:polygon(59% 83%,67% 78%,100% 75%,100% 100%,60% 100%); transform-origin:64% 80%; }
+.hen-body { clip-path:polygon(0 0,100% 0,100% 75%,67% 78%,59% 83%,19% 74%,17% 68%,0 66%); }
+@media (prefers-reduced-motion:no-preference) {
+  .motion-enabled .sustainability-inner.is-revealed .sustainability-hen {
+    --run-time:1.2s;
+    animation:running-hen-in var(--run-time) cubic-bezier(.32,.32,.76,.94) both, hen-hop calc(var(--run-time) / 6) ease-in-out 6;
+  }
+  .motion-enabled .is-revealed .back-leg { animation:stride-back calc(var(--run-time) / 3) ease-in-out 3; }
+  .motion-enabled .is-revealed .front-leg { animation:stride-front calc(var(--run-time) / 3) ease-in-out 3; }
+}
+@keyframes hen-hop { 50% { translate:0 -3%; rotate:1.5deg; } }
+@keyframes stride-back {
+  25% { transform:translate(25%,1%) rotate(-52deg); }
+  50% { transform:translate(45%,7%) rotate(-101deg); }
+  75% { transform:translate(24%,4%) rotate(-39deg); }
+}
+@keyframes stride-front {
+  25% { transform:translate(-20%,-4%) rotate(35deg); }
+  50% { transform:translate(-44%,-9%) rotate(102deg); }
+  75% { transform:translate(-19%,-12%) rotate(59deg); }
+}
+@media (min-width:901px) {
+  .video-frame { position:relative; }
+  .about .footprint-trail { top:50%; bottom:auto; left:50%; width:clamp(260px,24vw,300px); transform:translate(-50%,-50%); }
+  .sustainability-inner { min-height:clamp(480px,49vw,590px); }
+}
 @keyframes running-hen-in {
   0% { transform:translate3d(-115vw,0,0); }
-  68% { transform:translate3d(18px,0,0); }
-  84% { transform:translate3d(-6px,0,0); }
   100% { transform:translate3d(0,0,0); }
 }
 .benefits { background:var(--yellow); color:var(--ink); padding:105px 0 120px; }.benefits-intro { display:grid; grid-template-columns:360px 1fr; align-items:center; gap:24px; position:relative; z-index:2; }.benefits-intro img { width:330px; max-height:430px; object-fit:contain; }.benefits-intro h2 { font-size:42px; margin-bottom:24px; }.benefits-intro p { font-size:15px; line-height:1.5; }.benefit-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:24px 70px; max-width:810px; margin:65px auto 0; position:relative; z-index:2; }.benefit-grid div { display:grid; grid-template-columns:68px 1fr; gap:18px; align-items:center; }.benefit-grid i { width:55px; height:72px; background:var(--orange); border-radius:52% 48% 45% 55% / 58% 62% 38% 42%; display:grid; place-items:center; }.benefit-face { width:48px; height:48px; overflow:visible; }.benefit-face circle,.benefit-face path { fill:none; stroke:#fff; stroke-width:4.5; stroke-linecap:round; stroke-linejoin:round; }.benefit-face circle { fill:#fff; stroke:none; }.benefit-grid p { margin:0; font-size:12px; line-height:1.35; }.benefit-grid strong { font-weight:700; }
@@ -100,7 +126,17 @@
 /* About section signature and footprint trail: use the brand asset and one clean vector gesture. */
 .signature-image { display:block; width:210px; height:auto; margin-top:16px; object-fit:contain; }
 .footprint-trail { position:absolute; z-index:1; right:7%; bottom:-220px; width:min(210px,18vw); height:auto; color:rgba(255,255,255,.82); pointer-events:none; }
-.footprint-trail path { fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+@media (min-width:901px) and (prefers-reduced-motion:no-preference) {
+  .footprint-trail { overflow:visible; }
+  .footprint-trail use {
+    transform-box:fill-box;
+    transform-origin:center;
+    opacity:0;
+    transform:scale(.55);
+    transition:opacity .14s, transform .26s cubic-bezier(.2,1.6,.4,1);
+  }
+  .footprint-trail use.printed { opacity:1; transform:none; }
+}
 @media (max-width:600px) { .signature-image { width:170px; margin-top:12px; }.footprint-trail { right:1%; bottom:-140px; width:150px; } }
 
 /* Final polish: let the content breathe without decorative rules cutting through it. */
@@ -111,17 +147,86 @@
 
 /* The six benefits use Figma's egg vectors with small information-screen glyphs. */
 .benefit-egg-hero { position:relative; width:330px; max-height:430px; margin:0; }
-.benefit-egg-hero > img:first-child { width:100%; height:auto; max-height:430px; object-fit:contain; }
+.rolling-shell { position:relative; }
+.rolling-shell > img:first-child { width:100%; height:auto; max-height:430px; object-fit:contain; }
 .benefits-intro .benefit-logo-vector { position:absolute; width:44%; height:auto; max-height:none; left:28%; top:41%; filter:drop-shadow(0 1px 0 rgba(0,0,0,.06)); }
 .benefit-egg { position:relative; isolation:isolate; background:transparent !important; overflow:visible; }
 @media (max-width:900px) { .hero-award img { width:102px; height:136px; }.benefit-egg-hero { width:220px; } }
 @media (max-width:600px) { .hero-award img { width:76px; height:102px; }.hero-award { gap:10px; }.benefit-egg-hero { width:200px; margin:0 auto; }.benefits-intro .benefit-logo-vector { width:44%; left:28%; top:41%; } }
 
 /* Keep the Figma logo comfortably inside the egg and restore the original egg expressions. */
-.benefits-intro .benefit-logo-vector { width:40%; left:30%; top:42%; }
+.benefits-intro .benefit-logo-vector { width:58%; left:21%; top:49%; }
 .benefit-egg { position:relative; isolation:auto; overflow:visible; width:55px; height:72px; background:var(--orange) !important; border-radius:52% 48% 45% 55% / 58% 62% 38% 42%; display:grid; place-items:center; }
-@media (max-width:600px) { .benefits-intro .benefit-logo-vector { width:40%; left:30%; top:42%; } }
+@media (max-width:600px) { .benefits-intro .benefit-logo-vector { width:55%; left:22.5%; top:48%; } }
 
+.recipes .recipes-heading { z-index:1; }
+@media (prefers-reduced-motion:no-preference) {
+  .motion-enabled .recipes-heading:has(+ .recipe-grid) img {
+    opacity:0;
+    translate:0 64px;
+  }
+  .motion-enabled .recipes-heading:has(+ .recipe-grid.is-revealed) img {
+    opacity:1;
+    translate:0 0;
+    /* Last card finishes at 720ms + 160ms. */
+    transition:opacity .48s ease .9s, translate .72s cubic-bezier(.22,1,.36,1) .9s;
+  }
+}
+.recipes .recipes-heading img {
+  left:0;
+  width:calc((100% - 64px) / 3);
+  height:clamp(350px,40vw,480px);
+  bottom:-130px;
+  transform:scaleX(-1);
+}
+@media (min-width:601px) {
+  .recipes .recipes-heading { min-height:clamp(240px,28vw,320px); padding-right:3%; }
+  .recipes .recipes-heading h2 { max-width:64%; font-size:clamp(25px,3.35vw,42px); }
+}
+@media (max-width:600px) {
+  .recipes .recipes-heading { display:flex; flex-direction:column-reverse; }
+  .recipes .recipes-heading img { width:100%; height:315px; bottom:auto; margin:18px auto -95px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .rolling-shell { transform:var(--roll, none); }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .benefit-grid > div { --tilt:-8deg; }
+  .benefit-grid > div:nth-child(even) { --tilt:8deg; }
+  .benefit-grid > div:hover img {
+    transform-origin:50% 90%;
+    animation:egg-bounce .62s ease-in-out;
+  }
+}
+@keyframes egg-bounce {
+  0%,100% { transform:none; }
+  18% { transform:scale(1.06,.94); }
+  46% { transform:translateY(-8px) rotate(var(--tilt)) scale(.98,1.04); }
+  74% { transform:rotate(calc(var(--tilt) * -.35)) scale(1.04,.96); }
+}
+.hero .hero-image.award-product {
+  background-color:var(--yellow);
+  background-position:max(-4vw, calc(50% - 740px)) bottom !important;
+  background-size:min(58vw, 710px) auto;
+  background-repeat:no-repeat;
+}
+.hero .award-product-overlay { background:none; }
+.hero .award-product-copy, .hero .award-product-copy :is(h1,p,.hero-kicker,.hero-award span,.hero-arrow) { color:var(--green-dark); text-shadow:none; }
+.hero .award-product-copy .hero-arrow { border-color:currentColor; }
+.hero .award-product-copy .hero-dots button { background:var(--green-dark); }
+@media(min-width:601px) {
+  .hero .award-product-copy { width:min(46%,650px); right:max(3%,calc(50% - 650px)); }
+  .hero .award-product-copy h1 { font-size:min(4.1vw,64px); }
+}
+.hero .award-product-copy h1 span { white-space:normal; }
+@media(max-width:600px) {
+  .hero .hero-image.award-product { background-position:center 94px !important; background-size:300px auto; }
+  .hero .award-product-copy { background:var(--yellow); padding:12px 18px 0; left:0; right:0; top:327px; bottom:auto; }
+  .hero .award-product-copy h1 { font-size:clamp(23px,7vw,32px); }
+  .hero .award-product-copy .hero-award img { display:none; }
+}
+
+.about-media { z-index:2; }
 .about-media iframe { display:block; width:100%; height:100%; border:0; }
 
 /* Interaction states: visible, quiet, and consistent with the brand. */
@@ -233,7 +338,7 @@
   transform:translateY(1px);
   transition-duration:.12s;
 }
-.signature-image { width:300px; margin-top:20px; }
+.signature-image { display:block; width:300px; margin-top:20px; }
 @media (max-width:900px) { .signature-image { width:260px; } }
 @media (max-width:600px) {
   .site-nav a,
@@ -429,18 +534,44 @@
 @media (max-width:900px) { .recipe-detail-page-hero { grid-template-columns:1fr; gap:34px; }.recipe-detail-page-image,.recipe-detail-page-image img { min-height:420px; }.recipe-detail-page-copy { padding:0; } }
 @media (max-width:600px) { .recipe-page > main { padding-top:92px; }.recipe-page-header { width:calc(100% - 32px); min-height:76px; }.recipe-page-brand > span { font-size:11px; }.recipe-page-back { font-size:0; }.recipe-page-back span { font-size:18px; }.recipe-book-hero,.recipe-index-heading,.recipe-page-grid,.recipe-data-note,.recipe-page-footer { width:calc(100% - 32px); }.recipe-book-hero { padding:38px 0 56px; }.recipe-book-hero h1 { font-size:52px; }.recipe-book-hero-art { min-height:280px; }.recipe-book-hero-art-copy { padding:34px 28px; }.recipe-book-hero-art-copy strong { font-size:42px; }.recipe-index { padding:58px 0 78px; }.recipe-index-heading { display:block; margin-bottom:30px; }.recipe-index-heading > p { margin-top:18px; }.recipe-page-grid { grid-template-columns:1fr; gap:18px; }.recipe-page-card-image { height:220px; }.recipe-page-footer { min-height:120px; flex-wrap:wrap; padding:24px 0; }.recipe-page-footer a { width:100%; margin-left:0; }.recipe-detail-page-wrap,.recipe-not-found { width:calc(100% - 32px); }.recipe-detail-page-wrap { padding:26px 0 76px; }.recipe-detail-page-hero { margin-top:24px; gap:28px; }.recipe-detail-page-image,.recipe-detail-page-image img { min-height:320px; }.recipe-detail-page-copy h1 { font-size:46px; }.recipe-not-found { min-height:360px; padding:100px 0; }.recipe-not-found h1 { font-size:46px; } }
 
-/* Loading moment: the V4/V5 opening is a real asset load inside an egg-shaped mask. */
-.site-loader { position:fixed; inset:0; z-index:100; display:grid; place-items:center; overflow:hidden; background:var(--yellow); color:var(--green-dark); animation:loader-in .22s ease both; }
-.site-loader-egg { position:absolute; z-index:1; width:126px; height:158px; background:#fff; border-radius:52% 48% 47% 53% / 61% 59% 41% 39%; box-shadow:0 16px 28px rgba(31,29,30,.08); transition:opacity .18s ease; }
-.site-loader-art { position:absolute; z-index:2; inset:0; background-position:center; background-size:cover; opacity:0; clip-path:ellipse(63px 79px at 50% 50%); transition:opacity .28s ease, clip-path 1.65s cubic-bezier(.22,1,.36,1); }
-.site-loader-percent { position:absolute; z-index:3; inset:0; display:grid; place-items:center; font:700 27px/1 'Merriweather',serif; letter-spacing:-.05em; transition:opacity .12s ease; }
-.site-loader.has-art .site-loader-art { opacity:1; }
-.site-loader.has-art .site-loader-egg { opacity:0; }
-.site-loader.has-art .site-loader-percent { opacity:0; }
-.site-loader.is-ready { animation:loader-reveal 1.65s cubic-bezier(.22,1,.36,1) forwards; pointer-events:none; }
-.site-loader.is-ready .site-loader-art { clip-path:ellipse(100vmax 100vmax at 50% 50%); }
-@keyframes loader-in { from { opacity:0; } to { opacity:1; } }
-@keyframes loader-reveal { 0%,55% { opacity:1; } 100% { opacity:0; } }
+/* The shadow frames a transparent opening onto the actual first slide. */
+.site-loader { position:fixed; inset:0; z-index:100; display:grid; place-items:center; overflow:hidden; color:var(--green-dark); }
+.site-loader-egg {
+  position:absolute;
+  grid-area:1/1;
+  width:126px;
+  height:158px;
+  border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
+  background:white;
+  box-shadow:0 0 0 110vmax var(--yellow);
+}
+.sunny-yolk { position:absolute; width:94px; left:16px; bottom:16px; border-radius:50%; overflow:hidden; }
+.yolk-face { opacity:0; transform-origin:center; transform:scale(.6); transition:opacity .15s, transform .32s cubic-bezier(.2,1.7,.4,1); }
+.yolk-face.smiling { opacity:1; transform:scale(1); }
+.site-loader-percent { grid-area:1/1; position:relative; top:110px; font:700 25px/1 'Merriweather',serif; font-variant-numeric:tabular-nums; }
+.site-loader.is-ready :is(.sunny-yolk,.site-loader-percent) { opacity:0; transition:opacity .14s .08s; }
+@media (prefers-reduced-motion:no-preference) {
+  .sunny-yolk g:first-child path { animation:ripple 1.1s linear infinite; }
+  .site-loader:not(.is-ready) .site-loader-egg { animation:wake-egg 3s ease-in-out both; }
+}
+@keyframes ripple { to { transform:translateX(100px); } }
+@keyframes wake-egg {
+  0% { transform:scale(.65); }
+  10% { transform:scale(1.07); }
+  16%, 42%, 82%, 91%, 100% { transform:none; }
+  24% { transform:rotate(-8deg); }
+  34% { transform:rotate(6deg); }
+  86% { transform:translateY(-21px) rotate(-4deg); }
+  95% { transform:translateY(-12px) rotate(3deg); }
+}
+.site-loader.is-ready .site-loader-egg {
+  background:transparent;
+  width:180vmax;
+  height:226vmax;
+  transition:background-color .16s .2s, width .74s .35s cubic-bezier(.55,0,.45,1), height .74s .35s cubic-bezier(.55,0,.45,1);
+}
+#root:has(.site-loader) .hero-copy,
+#root:has(.site-loader) .nav-wrap { animation:none; opacity:0; }
 .inline-spinner { display:inline-block; width:12px; height:12px; border:2px solid rgba(31,29,30,.22); border-top-color:currentColor; border-radius:50%; animation:spinner .65s linear infinite; vertical-align:-2px; }.send-button .inline-spinner { border-color:rgba(31,29,30,.2); border-top-color:var(--ink); }.social-skeleton { display:block; aspect-ratio:226 / 303; border-radius:12px; background:linear-gradient(110deg,rgba(23,99,57,.08) 35%,rgba(255,255,255,.52) 50%,rgba(23,99,57,.08) 65%); background-size:220% 100%; animation:skeleton-shimmer 1.15s linear infinite; }.skeleton-block,.skeleton-line { background:linear-gradient(110deg,rgba(23,99,57,.1) 35%,rgba(255,255,255,.6) 50%,rgba(23,99,57,.1) 65%); background-size:220% 100%; animation:skeleton-shimmer 1.15s linear infinite; }.skeleton-block { height:260px; }.skeleton-block span { opacity:0; }.skeleton-line { display:block; width:80%; height:10px; margin:12px 0; border-radius:20px; }.skeleton-line-short { width:32%; height:8px; }.skeleton-line-title { width:65%; height:24px; }.skeleton-line-small { width:28%; height:8px; }.skeleton-line-button { width:24%; }.recipe-skeleton-card .recipe-page-card-copy { min-height:220px; }
 @keyframes spinner { to { transform:rotate(360deg); } } @keyframes skeleton-shimmer { to { background-position:-220% 0; } }
 
@@ -583,23 +714,24 @@
   transform:scaleX(1);
 }
 
-/* Hero to story: the green section stays in flow and becomes a sticker only after scroll starts. */
+body, .sunny-page { overflow-x:clip; overflow-y:visible; }
+.sunny-page { --hero-height:760px; }
+@media (max-width:900px) { .sunny-page { --hero-height:720px; } }
+@media (max-width:600px) { .sunny-page { --hero-height:680px; } }
+.sunny-page > #home { position:absolute; inset:0 0 auto; height:var(--hero-height); pointer-events:none; }
+.sunny-page > .hero { min-height:var(--hero-height); }
+@media (prefers-reduced-motion:no-preference) {
+  .sunny-page > .hero { position:sticky; top:min(0px, 100svh - var(--hero-height)); }
+}
+.sunny-page > main { position:relative; z-index:1; }
 .hero + main > .about {
   z-index:3;
   margin-top:0;
   padding-top:105px;
-  transform:translateY(0);
-  box-shadow:none;
-  transition:transform .55s cubic-bezier(.22,1,.36,1), box-shadow .55s ease;
 }
 .hero + main > .about .about-inner {
   transform:none;
   margin-bottom:0;
-}
-.hero + main > .about.about-sticker-active {
-  transform:translateY(-64px);
-  margin-bottom:-64px;
-  box-shadow:0 -18px 40px rgba(23,99,57,.2);
 }
 .hero + main > .about .about-copy h1 {
   text-wrap:balance;
@@ -609,7 +741,13 @@
   z-index:2;
   height:0;
   margin:0;
-  background:transparent;
+}
+/* Back the curved corners and cover the story's 64px scroll offset. */
+.hero + main > .color-divider::before {
+  content:"";
+  position:absolute;
+  inset:-64px 0 -74px;
+  background:var(--green);
 }
 .hero + main > .products {
   position:relative;
@@ -617,7 +755,7 @@
   margin-top:-1px;
   padding-top:142px;
   border-radius:50% 50% 0 0 / 72px 72px 0 0;
-  box-shadow:0 -14px 30px rgba(72,44,32,.08);
+  box-shadow:none;
 }
 @media (max-width:900px) {
   .hero + main > .about { padding-top:118px; }
@@ -632,6 +770,19 @@
 /* Restore the original hero frame: controls are part of the hero, never the next section. */
 .hero { min-height:760px; }
 .hero-copy { bottom:128px; }
+@media (min-width:901px) {
+  .hero { --hero-half:min(600px, calc(50% - 22px)); }
+  .hero .hero-copy {
+    right:calc(50% - var(--hero-half));
+    width:var(--hero-half);
+  }
+  .hero .hero-copy h1 { font-size:clamp(36px, 3.9vw, 50px); }
+  .hero .hero-copy h1 span { white-space:normal; text-wrap:balance; }
+  .hero .hero-image.award-product {
+    background-position:calc(50% - min(25vw, 300px)) bottom !important;
+    background-size:min(56vw, 670px) auto;
+  }
+}
 .hero-carousel-controls {
   position:static;
   right:auto;
